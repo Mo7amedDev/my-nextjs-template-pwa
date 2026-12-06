@@ -1,13 +1,14 @@
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { prisma } from "@/lib/prisma";
 import { NextAuthOptions } from "next-auth";
-import { credentialsProvider } from "./providers";
+import { credentialsProvider, googleProvider } from "./auth-providers";
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   secret: process.env.NEXTAUTH_SECRET,
   providers: [
-    credentialsProvider
+    credentialsProvider,
+    googleProvider
   ],
   pages: {
     signIn: "/auth/signin",     // custom sign in page
@@ -53,7 +54,18 @@ export const authOptions: NextAuthOptions = {
       if (user.email) {
         //await sendWelcomMessage(user.email);
       }
+      // const ip = await getUserIP();
+      // const { countryCode, countryName, flag } = { countryCode: 'MA', countryName: 'Morroco', flag: "🇲🇦" }// await getCountryInfo(/* userIp || */ '196.64.162.137') 
+      // console.log(countryCode, 'ddddddddddddffffffffffffffdfdfdffddddsss');
+      // await prisma.user.update({
+      //   where: { id: user.id },
+      //   data: {
+      //     countryCode,
+      //     countryName,
+      //     countryFlag: flag
+      //   }
+      // })
     },
-     
+
   },
 };

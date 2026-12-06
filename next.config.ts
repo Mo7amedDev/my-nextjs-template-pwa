@@ -1,11 +1,31 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin';
-import withPWA from "next-pwa";
+
 const nextConfig: NextConfig = {
   /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
+  output: "standalone",
+  // reactStrictMode: true,
+  //   typescript: {
+  //     ignoreBuildErrors: true,
+  //   },
+  //   eslint: {
+  //     ignoreDuringBuilds: true
+  //   },
+  //docker run --rm --entrypoint sh my-nextjs-template-pwa-app:latest -c \
+  //'du -sk /app/node_modules/.pnpm/* | sort -rn | head -15'
+  outputFileTracingExcludes: {
+    "*": [
+      "node_modules/.pnpm/@img+sharp-libvips-linux-x64@*/**",
+      "node_modules/.pnpm/@img+sharp-linux-x64@*/**",
+      "node_modules/.pnpm/@swc+core*/**",
+      "node_modules/.pnpm/typescript@*/**",
+      "node_modules/.pnpm/webpack@*/**",
+      "node_modules/.pnpm/terser@*/**",
+      "node_modules/.pnpm/@img+sharp-libvips-linuxmusl-x64@*/**",
+      "node_modules/.pnpm/@prisma+client@*/node_modules/@prisma/client/runtime/query_*_bg.*",
+    ],
   },
+
   /* experimental: {
     serverActions: {
       bodySizeLimit: '10mb'
@@ -27,13 +47,5 @@ const nextConfig: NextConfig = {
 
 const nextIntl = createNextIntlPlugin();
 
-const pwa = withPWA({
-  dest: "public",
-  register: true,
-  skipWaiting: true,
-  //disable: process.env.NODE_ENV === "development", // Temporarily set to false for testing PWA in development
-});
-
-const config = nextIntl(pwa(nextConfig));
+const config = nextIntl(nextConfig);
 export default config;
-

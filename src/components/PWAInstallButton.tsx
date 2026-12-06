@@ -7,29 +7,63 @@ import { Download } from "lucide-react"; // Optional icon, requires lucide-react
 const PWAInstallButton = () => {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallButton, setShowInstallButton] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    // Don't show if already installed
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    setIsMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isMounted) return;
+
+    // Register Service Worker manually for development/ngrok support
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').then((reg) => {
+        console.log('SW registered in PWAInstallButton:', reg.scope);
+      }).catch((err) => {
+        console.error('SW registration failed in PWAInstallButton:', err);
+      });
+    }
+
+    // Check if already installed
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
+      (window.navigator as any).standalone === true;
+
     if (isStandalone) return;
 
-    const handleBeforeInstallPrompt = (e: Event) => {
+    const handlePrompt = (e: any) => {
+      console.log("Captured beforeinstallprompt event", e);
       e.preventDefault();
       setDeferredPrompt(e);
       setShowInstallButton(true);
     };
 
-    window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+    // Listen for the event
+    window.addEventListener("beforeinstallprompt", handlePrompt);
+
+    // Check if it was already captured by the head script
+    if ((window as any).deferredPWAPrompt) {
+      handlePrompt((window as any).deferredPWAPrompt);
+    }
+
+    // Listen for our custom event from the head script
+    const handleCaptured = () => {
+      if ((window as any).deferredPWAPrompt) {
+        handlePrompt((window as any).deferredPWAPrompt);
+      }
+    };
+    window.addEventListener("pwa-prompt-captured", handleCaptured);
 
     window.addEventListener("appinstalled", () => {
       setShowInstallButton(false);
+      setDeferredPrompt(null);
     });
 
     return () => {
-      window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
+      window.removeEventListener("beforeinstallprompt", handlePrompt);
+      window.removeEventListener("pwa-prompt-captured", handleCaptured);
     };
-  }, []);
+  }, [isMounted]);
 
   const handleInstallClick = async () => {
     if (!deferredPrompt) return;
@@ -45,7 +79,7 @@ const PWAInstallButton = () => {
     setShowInstallButton(false);
   };
 
-  if (!showInstallButton) return null;
+  if (!isMounted || !showInstallButton) return null;
 
   return (
     <motion.div
