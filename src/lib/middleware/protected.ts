@@ -12,7 +12,7 @@ export const publicRoutes = [
 export const userProtectedRoutes = [
   '/api/demo-data-infinte-scroll',
   // =========== PAGES ============
-  "/dashboard",
+  "/demo-dashboard",
 ]
 
 export const adminProtectedRoutes = [

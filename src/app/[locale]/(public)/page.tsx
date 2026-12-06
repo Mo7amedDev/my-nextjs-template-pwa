@@ -10,18 +10,21 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Sun, Moon, Monitor, Globe } from 'lucide-react';
 import LanguageSelector from '@/components/language-selector';
 import ThemeSelector from '@/components/theme-selector';
+import { useRouter } from 'next/navigation';
+
 
 export default function HomePage() {
   const t = useTranslations('HomePage');
   const { theme, setTheme } = useTheme();
+  const router = useRouter();
 
   return (
     <div className="container mx-auto p-6 space-y-8">
       <header className="flex justify-between items-center">
         <h1 className="text-3xl font-bold">{t('title')}</h1>
         <div className="flex gap-2">
-          <LanguageSelector/>
-          <ThemeSelector/>
+          <LanguageSelector />
+          <ThemeSelector />
         </div>
       </header>
 
@@ -70,7 +73,7 @@ export default function HomePage() {
             </CardHeader>
             <CardContent>
               <p>{t('welcome.message')}</p>
-              <Button className="mt-4">{t('welcome.action')}</Button>
+              <Button onClick={() => router.push("/demo-dashboard")} className="mt-4">{t('welcome.action')}</Button>
             </CardContent>
           </Card>
         </TabsContent>

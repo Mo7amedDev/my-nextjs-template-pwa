@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
   //   eslint: {
   //     ignoreDuringBuilds: true
   //   },
+
   //docker run --rm --entrypoint sh my-nextjs-template-pwa-app:latest -c \
   //'du -sk /app/node_modules/.pnpm/* | sort -rn | head -15'
   outputFileTracingExcludes: {
