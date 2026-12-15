@@ -1,124 +1,128 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Download } from "lucide-react"; // Optional icon, requires lucide-react installed
+import { Download, Share, X } from "lucide-react";
 
-const PWAInstallButton = () => {
+/** Chrome/Edge/Android install prompt event (not in lib.dom). */
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
+}
 
+declare global {
+  interface Window {
+    /** Captured by the inline <head> script in the root layout. */
+    deferredPWAPrompt?: BeforeInstallPromptEvent;
+  }
+}
 
-  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
-  const [showInstallButton, setShowInstallButton] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+const DISMISS_KEY = "pwa-install-dismissed-at";
+const DISMISS_DAYS = 7;
+
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
+function isIosSafari() {
+  const ua = window.navigator.userAgent;
+  const isIos = /iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && navigator.maxTouchPoints > 1);
+  return isIos && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua);
+}
+
+function recentlyDismissed() {
+  const at = Number(localStorage.getItem(DISMISS_KEY));
+  return !!at && Date.now() - at < DISMISS_DAYS * 24 * 60 * 60 * 1000;
+}
+
+/**
+ * "Install app" prompt.
+ * - Chrome/Edge/Android: shows a button once the browser says the app is installable.
+ * - iOS Safari (no install API): shows a short "Share → Add to Home Screen" hint.
+ * Dismissible; stays hidden for a week after dismissal and once installed.
+ * The service worker itself is registered by <SerwistProvider> in the root layout.
+ */
+export default function PWAInstallButton() {
+  const [prompt, setPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [showIosHint, setShowIosHint] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    if (isStandalone() || recentlyDismissed()) return;
+
+    if (isIosSafari()) {
+      setShowIosHint(true);
+      return;
+    }
+
+    const capture = (e: Event) => {
+      e.preventDefault();
+      setPrompt(e as BeforeInstallPromptEvent);
+    };
+    const fromHead = () => window.deferredPWAPrompt && setPrompt(window.deferredPWAPrompt);
+    const onInstalled = () => {
+      setPrompt(null);
+      window.deferredPWAPrompt = undefined;
+    };
+
+    // The head script may already have captured the event before hydration.
+    fromHead();
+    window.addEventListener("beforeinstallprompt", capture);
+    window.addEventListener("pwa-prompt-captured", fromHead);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", capture);
+      window.removeEventListener("pwa-prompt-captured", fromHead);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
 
-  useEffect(() => {
-    if (!isMounted) return;
-
-    // Register Service Worker manually for development/ngrok support
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js').then((reg) => {
-        console.log('SW registered in PWAInstallButton:', reg.scope);
-      }).catch((err) => {
-        console.error('SW registration failed in PWAInstallButton:', err);
-      });
-    }
-
-    // Check if already installed
-    const isStandalone = window.matchMedia("(display-mode: standalone)").matches ||
-      (window.navigator as any).standalone === true;
-
-    if (isStandalone) return;
-
-    const handlePrompt = (e: any) => {
-      console.log("Captured beforeinstallprompt event", e);
-      e.preventDefault();
-      setDeferredPrompt(e);
-      setShowInstallButton(true);
-    };
-
-    // Listen for the event
-    window.addEventListener("beforeinstallprompt", handlePrompt);
-
-    // Check if it was already captured by the head script
-    if ((window as any).deferredPWAPrompt) {
-      handlePrompt((window as any).deferredPWAPrompt);
-    }
-
-    // Listen for our custom event from the head script
-    const handleCaptured = () => {
-      if ((window as any).deferredPWAPrompt) {
-        handlePrompt((window as any).deferredPWAPrompt);
-      }
-    };
-    window.addEventListener("pwa-prompt-captured", handleCaptured);
-
-    window.addEventListener("appinstalled", () => {
-      setShowInstallButton(false);
-      setDeferredPrompt(null);
-    });
-
-    return () => {
-      window.removeEventListener("beforeinstallprompt", handlePrompt);
-      window.removeEventListener("pwa-prompt-captured", handleCaptured);
-    };
-  }, [isMounted]);
-
-  const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === "accepted") {
-      console.log("User accepted the PWA installation prompt");
-    } else {
-      console.log("User dismissed the PWA installation prompt");
-    }
-    setDeferredPrompt(null);
-    setShowInstallButton(false);
+  const dismiss = () => {
+    localStorage.setItem(DISMISS_KEY, String(Date.now()));
+    setPrompt(null);
+    setShowIosHint(false);
   };
 
-  if (!isMounted || !showInstallButton) return null;
+  const install = async () => {
+    if (!prompt) return;
+    await prompt.prompt();
+    await prompt.userChoice;
+    // The event can only be used once.
+    window.deferredPWAPrompt = undefined;
+    setPrompt(null);
+  };
+
+  if (!prompt && !showIosHint) return null;
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3, ease: "easeOut" }}
-      className="fixed bottom-4 start-4 z-[100000]"
+      className="fixed bottom-4 start-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-xl border bg-card p-2 ps-3 text-card-foreground shadow-lg"
     >
-      <motion.button
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-        onClick={handleInstallClick}
-        className="flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-medium rounded-xl shadow-xl hover:shadow-2xl transition-all duration-300 border border-white/10 backdrop-blur-md"
-        style={{
-          animation: "pulse-glow 2.5s infinite",
-        }}
+      {prompt ? (
+        <button
+          onClick={install}
+          className="flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+        >
+          <Download className="size-4" />
+          Install app
+        </button>
+      ) : (
+        <p className="flex items-center gap-1.5 text-sm">
+          Install: tap <Share className="size-4" aria-label="Share" /> then &ldquo;Add to Home Screen&rdquo;
+        </p>
+      )}
+      <button
+        onClick={dismiss}
+        aria-label="Dismiss"
+        className="rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
       >
-        <Download className="w-5 h-5" />
-        Install App
-      </motion.button >
-
-      {/* Glowing effect style */}
-      <style jsx>{`
-        @keyframes pulse-glow {
-          0% {
-            box-shadow: 0 0 0px rgba(99, 102, 241, 0.5);
-          }
-          50% {
-            box-shadow: 0 0 15px rgba(99, 102, 241, 0.8);
-          }
-          100% {
-            box-shadow: 0 0 0px rgba(99, 102, 241, 0.5);
-          }
-        }
-      `}</style>
+        <X className="size-4" />
+      </button>
     </motion.div>
   );
-};
-
-export default PWAInstallButton;
+}
