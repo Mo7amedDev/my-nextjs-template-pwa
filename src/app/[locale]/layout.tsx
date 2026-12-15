@@ -50,17 +50,23 @@ export default async function LocaleLayout({
         <html lang={locale} suppressHydrationWarning>
             <head>
                 <link rel="manifest" href="/manifest.json" />
-                {/* <script
+                {/* Capture the install prompt before React hydrates; PWAInstallButton reads window.deferredPWAPrompt. */}
+                <script
                     dangerouslySetInnerHTML={{
                         __html: `
-                            window.addEventListener('beforeinstallprompt', (e) => {
+                            window.addEventListener('beforeinstallprompt', function (e) {
                                 e.preventDefault();
                                 window.deferredPWAPrompt = e;
                                 window.dispatchEvent(new Event('pwa-prompt-captured'));
                             });
                         `,
                     }}
-                /> */}
+                />
+                <meta name="theme-color" content="#000000" />
+                <meta name="mobile-web-app-capable" content="yes" />
+                <meta name="apple-mobile-web-app-capable" content="yes" />
+                <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+                <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
             </head>
             <body className={`${inter.className} antialiased`}>
                 <NextIntlClientProvider messages={messages}>

@@ -21,6 +21,4 @@ const serwist = new Serwist({
   runtimeCaching: defaultCache,
 });
 
-console.log("Serwist Service Worker is running!");
-
 serwist.addEventListeners();

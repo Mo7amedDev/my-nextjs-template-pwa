@@ -1,6 +1,5 @@
 
 import GoogleOneTap from "@/components/login-buttons/GoogleOneTap";
-import PWAInstallButton from "@/components/PWAInstallButton";
 
 export default async function RootLayout({
     children,
