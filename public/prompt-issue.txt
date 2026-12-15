@@ -1,0 +1,33 @@
+I have a React / Next.js chat application built with Tailwind CSS.
+
+I have a serious mobile layout issue:
+
+When a user focuses the chat input and the mobile virtual keyboard opens (Android Chrome and iOS Safari), the entire application/page moves upward or gets scrolled instead of keeping the chat layout stable.
+
+Expected behavior:
+1. The chat header must remain at the top of the visible viewport.
+2. The messages container should automatically resize to occupy the remaining available height.
+3. The input component must remain visible at the bottom, immediately above the virtual keyboard.
+4. Only the messages container should scroll.
+5. The entire application/body must not scroll or jump when the keyboard opens or closes.
+6. When the keyboard closes, the chat should restore its original height.
+
+Technical requirements:
+- Investigate the existing layout hierarchy, including parent containers, before modifying anything.
+- Check for conflicting `height`, `min-height`, `100vh`, `100dvh`, `position: fixed`, `overflow`, and flexbox properties.
+- Pay particular attention to nested flex containers and missing `min-height: 0`.
+- Implement the Visual Viewport API (`window.visualViewport`) if necessary.
+- Listen to `resize` and `scroll` events and clean them up correctly.
+- Account for `visualViewport.height` and `visualViewport.offsetTop` where necessary.
+- Ensure compatibility with Android Chrome, iOS Safari, and installed PWAs.
+- Avoid unnecessary React re-renders and prevent layout jumps.
+- Do not introduce hardcoded keyboard heights.
+- Do not break desktop layouts or existing chat functionality.
+- Preserve the current message scrolling behavior and auto-scroll functionality.
+
+Important:
+Do not just add `100dvh` or random CSS fixes. First identify the actual cause by inspecting the complete layout hierarchy and explain why the current implementation fails.
+
+Then implement a robust solution and explain which files were changed and why.
+
+The final result should behave like a native mobile messaging application: the header stays at the top, messages resize, and the composer stays immediately above the keyboard.

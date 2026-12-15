@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { Download } from "lucide-react"; // Optional icon, requires lucide-react installed
 
 const PWAInstallButton = () => {
+
+
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [showInstallButton, setShowInstallButton] = useState(false);
   const [isMounted, setIsMounted] = useState(false);

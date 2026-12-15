@@ -2,6 +2,7 @@ import { SidebarProvider } from "@/app/providers/sidebarProvider"
 import { LeftDashboardSidebar, RightDashboardSidebar } from "@/components/demo-dashboard/dashboard-sidebar"
 import Header from "@/components/demo-dashboard/header"
 import { DashboardLayout2 } from "@/components/demo-dashboard/layout"
+import { ViewportSync } from "@/components/viewport-sync"
 import { DesktopSidebarWrapper } from "@/components/demo-dashboard/SidebareWrapper"
 
 const triggersSidebarState = [
@@ -17,6 +18,7 @@ export default async function PublicLayout({ children }: { children: React.React
     const rightsidebarContent = <RightDashboardSidebar dir="rtl" />
 
     return <SidebarProvider triggersState={triggersSidebarState as any}>
+        <ViewportSync />
 
         <DashboardLayout2
 
