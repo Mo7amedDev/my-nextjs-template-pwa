@@ -14,6 +14,7 @@ RUN npm install -g pnpm
 COPY package.json pnpm-lock.yaml ./
 # Must come BEFORE the install, because postinstall runs "prisma generate"
 COPY prisma ./prisma
+COPY prisma.config.ts ./
 RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
     pnpm install --frozen-lockfile --store-dir /pnpm/store
 
