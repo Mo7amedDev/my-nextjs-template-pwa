@@ -15,7 +15,7 @@ export function DashboardLayout1({
 }: DashboardLayoutType) {
 
     return (
-        <div className="h-screen w-screen overflow-hidden flex flex-col">
+        <div className="app-viewport-height w-full overflow-hidden flex flex-col">
             {header}
             <div className="flex flex-1 justify-between overflow-hidden w-full">
                 {leftDesktopSidebar}
@@ -33,9 +33,9 @@ export function DashboardLayout2({
 }: DashboardLayoutType) {
 
     return (
-        <div className="h-screen w-screen overflow-hidden flex flex-1">
+        <div className="app-viewport-height w-full overflow-hidden flex">
             {leftDesktopSidebar}
-            <div className="flex flex-col flex-1">
+            <div className="flex flex-col flex-1 min-w-0 min-h-0">
                 {header}
                 {children}
             </div>

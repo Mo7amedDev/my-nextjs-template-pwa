@@ -13,7 +13,7 @@ export function Logo() {
 export default function Header() {
 
     return (
-        <header className="sticky top-0 z-50 w-full  border-b bg-background px-4 py-3 flex items-center justify-between">
+        <header className="sticky top-0 z-50 shrink-0 w-full  border-b bg-background px-4 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
                 <MobileSidebar title={null}>
                     <LeftDashboardSidebar />

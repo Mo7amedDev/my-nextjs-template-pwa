@@ -27,11 +27,12 @@ const nextConfig: NextConfig = {
     ],
   },
 
-  /* experimental: {
+  experimental: {
     serverActions: {
-      bodySizeLimit: '10mb'
+      // Chat attachments go through uploadFilesAction; the default limit is 1mb.
+      bodySizeLimit: '25mb'
     }
-  }, */
+  },
   /* images: {
     remotePatterns: [
        
