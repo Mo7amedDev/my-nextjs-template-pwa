@@ -120,3 +120,15 @@
     @apply bg-background text-foreground;
   }
 }
+
+
+/*
+ * Height of the app shell. Defaults to the dynamic viewport height (desktop,
+ * and any browser without visualViewport). <ViewportSync /> overrides
+ * --vv-height / --vv-top while a virtual keyboard is open so the shell sits
+ * exactly in the visible area (iOS Safari ignores `interactive-widget`).
+ */
+@utility app-viewport-height {
+  height: var(--vv-height, 100dvh);
+  transform: translateY(var(--vv-top, 0px));
+}
